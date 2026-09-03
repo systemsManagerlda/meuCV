@@ -1,0 +1,51 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+:root {
+  --background: #f7f9fc;
+  --foreground: #101828;
+  --blue: #155bb8;
+  --blue-dark: #0c3f83;
+  --blue-soft: #eaf2ff;
+  --ink: #111111;
+  --muted: #667085;
+  --line: #e4e9f1;
+}
+
+.dark {
+  --background: #07111f;
+  --foreground: #f7faff;
+  --blue-soft: #10294b;
+  --line: #1c2a3b;
+  --muted: #98a7ba;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+}
+
+@layer base {
+  * { border-color: var(--line); }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  ::selection { background: #155bb8; color: white; }
+}
+
+@layer utilities {
+  .brand-gradient { background: linear-gradient(135deg, #155bb8 0%, #0c3f83 55%, #111111 100%); }
+  .brand-text { background: linear-gradient(90deg, #155bb8, #0c3f83); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .glass { background: color-mix(in srgb, var(--background) 78%, transparent); backdrop-filter: blur(18px); }
+  .soft-grid { background-image: linear-gradient(rgba(21,91,184,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(21,91,184,.05) 1px, transparent 1px); background-size: 28px 28px; }
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #b8c4d4; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #8fa0b8; }
+.dark ::-webkit-scrollbar-thumb { background: #304157; }

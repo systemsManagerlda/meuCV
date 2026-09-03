@@ -1,0 +1,2 @@
+import { Card } from '@heroui/react'
+export default function AdminConfiguracoes(){return <div className="max-w-3xl space-y-7"><div><p className="text-sm font-black uppercase tracking-[0.16em] text-[#155bb8]">Sistema</p><h1 className="mt-2 text-4xl font-black">Configurações</h1></div><Card className="rounded-3xl p-7"><p className="font-black">Administração</p><p className="mt-2 text-sm leading-6 text-[#667085]">As operações de dados usam exclusivamente as rotas administrativas fornecidas. Não existem ações simuladas nesta área.</p></Card></div>}

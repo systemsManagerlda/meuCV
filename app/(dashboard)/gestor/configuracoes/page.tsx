@@ -1,0 +1,2 @@
+import { Card } from '@heroui/react'
+export default function GestorConfiguracoes(){return <div className="max-w-3xl space-y-7"><h1 className="text-4xl font-black">Configurações</h1><Card className="rounded-3xl p-7"><p className="font-black">Conta de gestão</p><p className="mt-2 text-sm text-[#667085]">As alterações de utilizador devem usar updateUserCurriculum. Esta área fica sem ações fictícias.</p></Card></div>}
