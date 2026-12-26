@@ -1,81 +1,81 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import { Card, Button } from '@heroui/react'
-import { Icon } from '@iconify/react'
-import { useCurriculumStore } from '@/store/curriculumStore'
-import toast from 'react-hot-toast'
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { Card, Button } from "@heroui/react";
+import { Icon } from "@iconify/react";
+import { useCurriculumStore } from "@/store/curriculumStore";
+import toast from "react-hot-toast";
 
-import StepPersonalData from './StepPersonalData'
-import StepEducation from './StepEducation'
-import StepExperience from './StepExperience'
-import StepSkills from './StepSkills'
-import StepCertificates from './StepCertificates'
-import StepPhoto from './StepPhoto'
-import StepObjective from './StepObjective'
-import StepTemplate from './StepTemplate'
-import StepPreview from './StepPreview'
+import StepPersonalData from "./StepPersonalData";
+import StepEducation from "./StepEducation";
+import StepExperience from "./StepExperience";
+import StepSkills from "./StepSkills";
+import StepCertificates from "./StepCertificates";
+import StepPhoto from "./StepPhoto";
+import StepObjective from "./StepObjective";
+import StepTemplate from "./StepTemplate";
+import StepPreview from "./StepPreview";
 
 interface StepWizardProps {
-  initialStep?: number
-  editId?: string
+  initialStep?: number;
+  editId?: string;
 }
 
 const STEPS = [
   {
-    id: 'dados-pessoais',
-    label: 'Dados Pessoais',
-    icon: 'mdi:account-outline',
+    id: "dados-pessoais",
+    label: "Dados Pessoais",
+    icon: "mdi:account-outline",
   },
   {
-    id: 'formacao',
-    label: 'Formação Acadêmica',
-    icon: 'mdi:school-outline',
+    id: "formacao",
+    label: "Formação Acadêmica",
+    icon: "mdi:school-outline",
   },
   {
-    id: 'experiencia',
-    label: 'Experiência Profissional',
-    icon: 'mdi:briefcase-outline',
+    id: "experiencia",
+    label: "Experiência Profissional",
+    icon: "mdi:briefcase-outline",
   },
   {
-    id: 'competencias',
-    label: 'Competências',
-    icon: 'mdi:star-outline',
+    id: "competencias",
+    label: "Competências",
+    icon: "mdi:star-outline",
   },
   {
-    id: 'certificados',
-    label: 'Certificados',
-    icon: 'mdi:certificate-outline',
+    id: "certificados",
+    label: "Certificados",
+    icon: "mdi:certificate-outline",
   },
   {
-    id: 'fotografia',
-    label: 'Fotografia',
-    icon: 'mdi:camera-outline',
+    id: "fotografia",
+    label: "Fotografia",
+    icon: "mdi:camera-outline",
   },
   {
-    id: 'objetivo',
-    label: 'Objetivo Profissional',
-    icon: 'mdi:target-outline',
+    id: "objetivo",
+    label: "Objetivo Profissional",
+    icon: "mdi:target-outline",
   },
   {
-    id: 'modelo',
-    label: 'Escolha do Modelo',
-    icon: 'mdi:palette-outline',
+    id: "modelo",
+    label: "Escolha do Modelo",
+    icon: "mdi:palette-outline",
   },
   {
-    id: 'preview',
-    label: 'Pré-visualização',
-    icon: 'mdi:eye-outline',
+    id: "preview",
+    label: "Pré-visualização",
+    icon: "mdi:eye-outline",
   },
-]
+];
 
 export default function StepWizard({
   initialStep = 1,
   editId,
 }: StepWizardProps) {
-  const router = useRouter()
+  const router = useRouter();
 
   const {
     currentCurriculum,
@@ -83,28 +83,30 @@ export default function StepWizard({
     createCurriculum,
     updateCurriculum,
     isLoading,
-  } = useCurriculumStore()
+  } = useCurriculumStore();
 
-  const [currentStep, setCurrentStep] = useState(initialStep)
+  const [currentStep, setCurrentStep] = useState(initialStep);
 
   const [formData, setFormData] = useState<any>(() => {
     if (editId && currentCurriculum) {
-      return currentCurriculum
+      return currentCurriculum;
     }
 
-    return {}
-  })
+    return {};
+  });
 
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   /*
    * Carregar currículo quando estiver editando
    */
   useEffect(() => {
-    if (editId && !currentCurriculum) {
-      getCurriculumDetail(editId)
-    }
-  }, [editId, currentCurriculum, getCurriculumDetail])
+    if (!editId) return;
+
+    getCurriculumDetail(editId).catch((error) => {
+      console.error("Erro ao carregar currículo para edição:", error);
+    });
+  }, [editId, getCurriculumDetail]);
 
   /*
    * Atualizar os dados quando o currículo for carregado.
@@ -114,74 +116,70 @@ export default function StepWizard({
    */
   useEffect(() => {
     if (!editId || !currentCurriculum) {
-      return
+      return;
     }
 
     const timer = setTimeout(() => {
-      setFormData(currentCurriculum)
-    }, 0)
+      setFormData(currentCurriculum);
+    }, 0);
 
-    return () => clearTimeout(timer)
-  }, [editId, currentCurriculum])
+    return () => clearTimeout(timer);
+  }, [editId, currentCurriculum]);
 
-  const totalSteps = STEPS.length
+  const totalSteps = STEPS.length;
 
   const progress =
-    totalSteps > 1
-      ? ((currentStep - 1) / (totalSteps - 1)) * 100
-      : 0
+    totalSteps > 1 ? ((currentStep - 1) / (totalSteps - 1)) * 100 : 0;
 
   const handleNext = () => {
     if (currentStep < totalSteps) {
-      setCurrentStep((prev) => prev + 1)
+      setCurrentStep((prev) => prev + 1);
     } else {
-      handleSubmit()
+      handleSubmit();
     }
-  }
+  };
 
   const handlePrev = () => {
     if (currentStep > 1) {
-      setCurrentStep((prev) => prev - 1)
+      setCurrentStep((prev) => prev - 1);
     }
-  }
+  };
 
   const handleSubmit = async () => {
     try {
-      setIsSubmitting(true)
+      setIsSubmitting(true);
 
       const data = {
         ...formData,
-        titulo: formData.titulo || 'Meu Currículo',
-        modelo: formData.modelo || 'classico',
-        modeloNome: formData.modeloNome || 'Clássico',
-      }
+        titulo: formData.titulo || "Meu Currículo",
+        modelo: formData.modelo || "classico",
+        modeloNome: formData.modeloNome || "Clássico",
+      };
 
       if (editId) {
-        await updateCurriculum(editId, data)
+        await updateCurriculum(editId, data);
 
-        toast.success('Currículo atualizado com sucesso!')
+        toast.success("Currículo atualizado com sucesso!");
       } else {
-        await createCurriculum(data)
+        await createCurriculum(data);
 
-        toast.success('Currículo criado com sucesso!')
+        toast.success("Currículo criado com sucesso!");
       }
 
-      router.push('/cliente/meus-cvs')
+      router.push("/cliente/meus-cvs");
     } catch (error: any) {
-      toast.error(
-        error?.message || 'Erro ao salvar currículo'
-      )
+      toast.error(error?.message || "Erro ao salvar currículo");
     } finally {
-      setIsSubmitting(false)
+      setIsSubmitting(false);
     }
-  }
+  };
 
   const updateFormData = (data: any) => {
     setFormData((prev: any) => ({
       ...prev,
       ...data,
-    }))
-  }
+    }));
+  };
 
   const renderStep = () => {
     const props = {
@@ -189,49 +187,43 @@ export default function StepWizard({
       updateFormData,
       onNext: handleNext,
       onPrev: handlePrev,
-    }
+    };
 
     switch (currentStep) {
       case 1:
-        return <StepPersonalData {...props} />
+        return <StepPersonalData {...props} />;
 
       case 2:
-        return <StepEducation {...props} />
+        return <StepEducation {...props} />;
 
       case 3:
-        return <StepExperience {...props} />
+        return <StepExperience {...props} />;
 
       case 4:
-        return <StepSkills {...props} />
+        return <StepSkills {...props} />;
 
       case 5:
-        return <StepCertificates {...props} />
+        return <StepCertificates {...props} />;
 
       case 6:
-        return <StepPhoto {...props} />
+        return <StepPhoto {...props} />;
 
       case 7:
-        return <StepObjective {...props} />
+        return <StepObjective {...props} />;
 
       case 8:
-        return <StepTemplate {...props} />
+        return <StepTemplate {...props} />;
 
       case 9:
-        return (
-          <StepPreview
-            formData={formData}
-            onPrev={handlePrev}
-          />
-        )
+        return <StepPreview formData={formData} onPrev={handlePrev} />;
 
       default:
-        return null
+        return null;
     }
-  }
+  };
 
   return (
     <div className="space-y-6">
-
       {/* ========================= */}
       {/* BARRA DE PROGRESSO */}
       {/* ========================= */}
@@ -259,13 +251,11 @@ export default function StepWizard({
 
       <div className="flex justify-between items-center gap-2 overflow-x-auto py-2">
         {STEPS.map((step, index) => {
-          const stepNumber = index + 1
+          const stepNumber = index + 1;
 
-          const isActive =
-            stepNumber === currentStep
+          const isActive = stepNumber === currentStep;
 
-          const isCompleted =
-            stepNumber < currentStep
+          const isCompleted = stepNumber < currentStep;
 
           return (
             <div
@@ -274,9 +264,7 @@ export default function StepWizard({
             >
               <button
                 type="button"
-                onClick={() =>
-                  setCurrentStep(stepNumber)
-                }
+                onClick={() => setCurrentStep(stepNumber)}
                 className={`
                   flex items-center gap-2
                   px-3 py-2
@@ -287,15 +275,11 @@ export default function StepWizard({
 
                   ${
                     isActive
-                      ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-600 font-semibold'
-                      : ''
+                      ? "bg-primary-100 dark:bg-primary-900/30 text-primary-600 font-semibold"
+                      : ""
                   }
 
-                  ${
-                    isCompleted
-                      ? 'text-success-600'
-                      : 'text-gray-400'
-                  }
+                  ${isCompleted ? "text-success-600" : "text-gray-400"}
 
                   hover:bg-gray-100
                   dark:hover:bg-gray-700/50
@@ -312,32 +296,23 @@ export default function StepWizard({
                     text-xs
                     font-bold
 
-                    ${
-                      isActive
-                        ? 'bg-primary-500 text-white'
-                        : ''
-                    }
+                    ${isActive ? "bg-primary-500 text-white" : ""}
 
                     ${
                       isCompleted
-                        ? 'bg-success-500 text-white'
-                        : 'bg-gray-200 dark:bg-gray-700 text-gray-500'
+                        ? "bg-success-500 text-white"
+                        : "bg-gray-200 dark:bg-gray-700 text-gray-500"
                     }
                   `}
                 >
                   {isCompleted ? (
-                    <Icon
-                      icon="mdi:check"
-                      className="text-sm"
-                    />
+                    <Icon icon="mdi:check" className="text-sm" />
                   ) : (
                     stepNumber
                   )}
                 </span>
 
-                <span className="hidden md:inline">
-                  {step.label}
-                </span>
+                <span className="hidden md:inline">{step.label}</span>
               </button>
 
               {index < totalSteps - 1 && (
@@ -348,14 +323,14 @@ export default function StepWizard({
 
                     ${
                       index + 1 < currentStep
-                        ? 'bg-success-500'
-                        : 'bg-gray-200 dark:bg-gray-700'
+                        ? "bg-success-500"
+                        : "bg-gray-200 dark:bg-gray-700"
                     }
                   `}
                 />
               )}
             </div>
-          )
+          );
         })}
       </div>
 
@@ -376,7 +351,6 @@ export default function StepWizard({
       >
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-12 gap-4">
-
             <div
               className="
                 w-10
@@ -389,10 +363,7 @@ export default function StepWizard({
               "
             />
 
-            <p className="text-sm text-gray-500">
-              Carregando currículo...
-            </p>
-
+            <p className="text-sm text-gray-500">Carregando currículo...</p>
           </div>
         ) : (
           renderStep()
@@ -404,7 +375,6 @@ export default function StepWizard({
       {/* ========================= */}
 
       <div className="flex justify-between items-center">
-
         <Button
           variant="primary"
           onPress={handlePrev}
@@ -415,7 +385,6 @@ export default function StepWizard({
         </Button>
 
         <div className="flex gap-2">
-
           <Button
             variant="primary"
             onPress={handleNext}
@@ -423,8 +392,8 @@ export default function StepWizard({
           >
             {isSubmitting ? (
               <>
-                <Icon icon="mdi:loading" className="animate-spin" />
-                A processar...
+                <Icon icon="mdi:loading" className="animate-spin" />A
+                processar...
               </>
             ) : (
               <>
@@ -442,10 +411,8 @@ export default function StepWizard({
               </>
             )}
           </Button>
-
         </div>
       </div>
-
     </div>
-  )
+  );
 }

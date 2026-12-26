@@ -66,6 +66,24 @@ api.interceptors.response.use(
   },
 )
 
+export const uploadCurriculumPhoto = async (file: File) => {
+  const formData = new FormData();
+
+  formData.append("image", file);
+
+  const response = await api.patch(
+    "/imagemCurriculum",
+    formData,
+    {
+      headers: {
+        "Content-Type": undefined,
+      },
+    }
+  );
+
+  return response.data;
+};
+
 export const curriculumApi = {
   createUser: (payload: CreateUserPayload) =>
     api.post<CurriculumResponse<{ userId: string; matricula: string; nomeCompleto: string; tipoUsuario: UserRole; email: string; plano: PlanType }>>('/createUserCurriculum', payload),

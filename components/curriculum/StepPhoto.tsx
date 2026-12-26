@@ -4,6 +4,7 @@
 import { useRef, useState } from 'react'
 import { Button, Card } from '@heroui/react'
 import { Icon } from '@iconify/react'
+import { uploadCurriculumPhoto } from "@/lib/curriculumApi";
 
 interface StepPhotoProps {
   formData: any
@@ -28,56 +29,58 @@ export default function StepPhoto({
 
   /**
    * ========================================
-   * ATUALIZAR FOTOGRAFIA
+   * CARREGAR FOTOGRAFIA PARA O AMAZON S3
    * ========================================
    */
-  const updatePhoto = (dataUrl: string) => {
-    setPhoto(dataUrl)
+  const handlePhotoUpload = async (file: File) => {
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"]
 
-    updateFormData({
-      dadosPessoais: {
-        ...formData.dadosPessoais,
-        fotografia: {
-          url: dataUrl,
-          originalUrl: dataUrl,
-          melhoradaPorIA:
-            fotografia?.melhoradaPorIA || false,
-        },
-      },
-    })
-  }
-
-  /**
-   * ========================================
-   * PROCESSAR IMAGEM
-   * ========================================
-   */
-  const processImage = (file: File) => {
-    if (!file.type.startsWith('image/')) {
+    if (!allowedTypes.includes(file.type)) {
+      alert("Formato não permitido. Utilize JPG, PNG ou WEBP.")
       return
     }
 
-    setIsUploading(true)
+    if (file.size > 5 * 1024 * 1024) {
+      alert("A fotografia não pode ultrapassar 5 MB.")
+      return
+    }
 
-    const reader = new FileReader()
+    try {
+      setIsUploading(true)
 
-    reader.onload = (event) => {
-      const dataUrl = event.target?.result
+      const response = await uploadCurriculumPhoto(file)
 
-      if (typeof dataUrl !== 'string') {
-        setIsUploading(false)
-        return
+      if (!response?.success || !response?.url) {
+        throw new Error(
+          response?.message || "Não foi possível carregar a fotografia."
+        )
       }
 
-      updatePhoto(dataUrl)
+      // Guardar apenas o URL devolvido pelo Amazon S3 no formulário.
+      updateFormData({
+        dadosPessoais: {
+          ...formData.dadosPessoais,
+          fotografia: {
+            url: response.url,
+            originalUrl: response.url,
+            melhoradaPorIA: false,
+            formato: file.type,
+            tamanho: file.size,
+          },
+        },
+      })
+
+      setPhoto(response.url)
+    } catch (error: any) {
+      console.error("Erro ao carregar fotografia:", error)
+      alert(
+        error?.response?.data?.message ||
+        error?.message ||
+        "Ocorreu um erro ao carregar a fotografia. Tente novamente."
+      )
+    } finally {
       setIsUploading(false)
     }
-
-    reader.onerror = () => {
-      setIsUploading(false)
-    }
-
-    reader.readAsDataURL(file)
   }
 
   /**
@@ -94,7 +97,7 @@ export default function StepPhoto({
       return
     }
 
-    processImage(file)
+    void handlePhotoUpload(file)
 
     // Permite selecionar novamente o mesmo arquivo
     event.target.value = ''
@@ -135,7 +138,7 @@ export default function StepPhoto({
         return
       }
 
-      processImage(file)
+      void handlePhotoUpload(file)
     }
 
     input.click()
@@ -327,7 +330,7 @@ export default function StepPhoto({
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 className="hidden"
                 onChange={handleFileUpload}
               />

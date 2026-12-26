@@ -460,7 +460,7 @@ export default function MeusCVsPage() {
                         className="bg-primary-100 text-primary-700"
                         onClick={() =>
                           router.push(
-                            `/cliente/meus-cvs/${cv.curriculoId}`
+                            `/cliente/curriculo/${cv.curriculoId}`
                           )
                         }
                       >

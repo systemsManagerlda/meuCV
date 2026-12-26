@@ -18,8 +18,9 @@ export default function CriarCVPage() {
 
   const { getCurriculumDetail } = useCurriculumStore()
 
-  const [mode, setMode] =
-    useState<CreateMode | null>(null)
+  const [mode, setMode] = useState<CreateMode | null>(
+    editId ? 'simplificado' : null
+  )
 
   useEffect(() => {
     if (editId) {

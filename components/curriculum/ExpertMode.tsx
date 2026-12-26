@@ -2,7 +2,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Card, Button, Chip } from '@heroui/react'
+import { Card, CardHeader, Button, Chip } from '@heroui/react'
 import { Icon } from '@iconify/react'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
@@ -157,10 +157,12 @@ export default function ExpertMode({ editId }: ExpertModeProps) {
    * Não existe setState dentro do useEffect.
    */
   useEffect(() => {
-    if (editId && !currentCurriculum) {
-      void getCurriculumDetail(editId)
-    }
-  }, [editId, currentCurriculum, getCurriculumDetail])
+  if (!editId) return
+
+  getCurriculumDetail(editId).catch((error) => {
+    console.error('Erro ao carregar currículo para edição:', error)
+  })
+}, [editId, getCurriculumDetail])
 
   /*
    * Novo currículo
@@ -709,13 +711,13 @@ function ExpertForm({
     text: string,
     tipo: string
   ) => {
-    if (!text?.trim() || !editId) {
+    if (!text?.trim()) {
       return text
     }
 
     try {
       const improved = await improveText(
-        editId,
+        editId || 'temp',
         tipo,
         text
       )
@@ -1949,87 +1951,126 @@ function ExpertForm({
   }
 
   /* ============================================================
+     NAVEGAÇÃO POR ETAPAS — MESMO PADRÃO DO MODO SIMPLIFICADO
+     ============================================================ */
+
+  const currentStep = Math.max(
+    0,
+    sections.findIndex((section) => section.id === activeSection)
+  )
+
+  const totalSteps = sections.length
+  const progress = totalSteps > 1
+    ? (currentStep / (totalSteps - 1)) * 100
+    : 100
+
+  const handlePreviousStep = () => {
+    if (currentStep > 0) {
+      setActiveSection(sections[currentStep - 1].id)
+    }
+  }
+
+  const handleNextStep = () => {
+    if (currentStep < totalSteps - 1) {
+      setActiveSection(sections[currentStep + 1].id)
+    } else {
+      void handleSubmit()
+    }
+  }
+
+  const handleSaveProgress = () => {
+    toast.success('Pode continuar a edição. Não se esqueça de finalizar para guardar o currículo.')
+  }
+
+  /* ============================================================
      RENDER FINAL
      ============================================================ */
 
   return (
     <div className="space-y-6">
-      {/* ======================================================
-          CABEÇALHO
-          ====================================================== */}
-
+      {/* CABEÇALHO */}
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-            {editId
-              ? 'Editar Currículo'
-              : 'Criar Currículo'}
+            {editId ? 'Editar Currículo' : 'Criar Currículo'}
           </h2>
-
-          <Chip
-            size="sm"
-            variant="secondary"
-          >
+          <Chip size="sm" variant="secondary">
             Modo Especialista
           </Chip>
         </div>
 
         {user && (
           <p className="text-sm text-gray-500">
-            {user.nomeCompleto ||
-              user.email}
+            {user.nomeCompleto || user.email}
           </p>
         )}
       </div>
 
-      {/* ======================================================
-          NAVEGAÇÃO DAS SEÇÕES
-          ====================================================== */}
+      {/* BARRA DE PROGRESSO — PADRÃO DO MODO SIMPLIFICADO */}
+      <div className="flex items-center justify-between gap-4">
+        <div className="h-2 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
+          <div
+            className="h-full rounded-full bg-primary transition-all duration-300"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+        <span className="whitespace-nowrap text-sm font-medium text-gray-500">
+          {currentStep + 1} / {totalSteps}
+        </span>
+      </div>
 
-      <div className="flex flex-wrap gap-2">
-        {sections.map((section) => {
-          const active =
-            activeSection === section.id
+      {/* INDICADORES DE ETAPAS */}
+      <div className="flex items-center gap-2 overflow-x-auto py-2">
+        {sections.map((section, index) => {
+          const isActive = index === currentStep
+          const isCompleted = index < currentStep
 
           return (
-            <Button
-              key={section.id}
-              size="sm"
-              variant={
-                active
-                  ? 'primary'
-                  : 'secondary'
-              }
-              onPress={() =>
-                setActiveSection(
-                  section.id
-                )
-              }
-            >
-              <Icon
-                icon={section.icon}
-              />
+            <div key={section.id} className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveSection(section.id)}
+                aria-current={isActive ? 'step' : undefined}
+                aria-label={`Ir para etapa ${index + 1}: ${section.label}`}
+                className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-all duration-200 hover:bg-gray-100 dark:hover:bg-gray-700/50 ${
+                  isActive
+                    ? 'bg-primary-100 font-semibold text-primary-600 dark:bg-primary-900/30'
+                    : isCompleted
+                      ? 'text-success-600'
+                      : 'text-gray-400'
+                }`}
+              >
+                <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
+                  isActive
+                    ? 'bg-primary-500 text-white'
+                    : isCompleted
+                      ? 'bg-success-500 text-white'
+                      : 'bg-gray-200 text-gray-500 dark:bg-gray-700'
+                }`}>
+                  {isCompleted ? <Icon icon="mdi:check" className="text-sm" /> : index + 1}
+                </span>
+                <span className="hidden md:inline">{section.label}</span>
+              </button>
 
-              {section.label}
-            </Button>
+              {index < totalSteps - 1 && (
+                <div className={`h-0.5 w-8 ${
+                  index < currentStep
+                    ? 'bg-success-500'
+                    : 'bg-gray-200 dark:bg-gray-700'
+                }`} />
+              )}
+            </div>
           )
         })}
       </div>
 
-      {/* ======================================================
-          FORMULÁRIO
-          ====================================================== */}
-
-      <Card className="border border-gray-200 bg-white/80 backdrop-blur-sm dark:border-gray-700 dark:bg-gray-800/80">
-        <Card.Content className="p-5 md:p-6">
+      {/* CONTEÚDO */}
+      <Card className="border border-gray-200/50 bg-white/80 p-6 backdrop-blur-sm dark:border-gray-700/50 dark:bg-gray-800/80">
+        <Card.Content className="p-0">
           {isLoading ? (
-            <div className="flex justify-center py-12">
-              <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
-                <div
-                  className="h-full rounded-full bg-primary-500 transition-all duration-300"
-                  style={{ width: '75%' }}
-                />
-              </div>
+            <div className="flex flex-col items-center justify-center gap-4 py-12">
+              <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary-200 border-t-primary-600" />
+              <p className="text-sm text-gray-500">Carregando currículo...</p>
             </div>
           ) : (
             renderSection()
@@ -2037,44 +2078,50 @@ function ExpertForm({
         </Card.Content>
       </Card>
 
-      {/* ======================================================
-          BOTÕES
-          ====================================================== */}
-
-      <div className="flex flex-col-reverse justify-end gap-3 sm:flex-row">
-        <Button
-          variant="secondary"
-          onPress={() => router.back()}
-          isDisabled={isSubmitting}
-        >
-          <Icon icon="mdi:arrow-left" />
-          Cancelar
-        </Button>
-
+      {/* NAVEGAÇÃO INFERIOR — PADRÃO DO MODO SIMPLIFICADO */}
+      <div className="flex flex-col-reverse items-stretch justify-between gap-3 sm:flex-row sm:items-center">
         <Button
           variant="primary"
-          onPress={handleSubmit}
-          isDisabled={isSubmitting}
+          onPress={handlePreviousStep}
+          isDisabled={currentStep === 0 || isLoading || isSubmitting}
         >
-          <Icon
-            icon={
-              isSubmitting
-                ? 'mdi:loading'
-                : 'mdi:content-save'
-            }
-            className={
-              isSubmitting
-                ? 'animate-spin'
-                : ''
-            }
-          />
-
-          {isSubmitting
-            ? 'A guardar...'
-            : editId
-              ? 'Atualizar Currículo'
-              : 'Criar Currículo'}
+          <Icon icon="mdi:arrow-left" />
+          Anterior
         </Button>
+
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button
+            variant="primary"
+            onPress={handleSaveProgress}
+            isDisabled={isLoading || isSubmitting}
+          >
+            <Icon icon="mdi:content-save" />
+            Guardar
+          </Button>
+
+          <Button
+            variant="primary"
+            onPress={handleNextStep}
+            isDisabled={isLoading || isSubmitting}
+          >
+            {isSubmitting ? (
+              <>
+                <Icon icon="mdi:loading" className="animate-spin" />
+                A processar...
+              </>
+            ) : currentStep < totalSteps - 1 ? (
+              <>
+                Próxima Etapa
+                <Icon icon="mdi:arrow-right" />
+              </>
+            ) : (
+              <>
+                Finalizar
+                <Icon icon="mdi:check" />
+              </>
+            )}
+          </Button>
+        </div>
       </div>
     </div>
   )
